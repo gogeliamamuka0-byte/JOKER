@@ -1,8 +1,20 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ჯოკერი</title>
-<style>body{margin:0;padding:12px;background:#17503c;color:#fff;font:16px system-ui,sans-serif;max-width:520px;margin:auto}
-button,input,select{font:inherit;padding:9px 12px;margin:3px;border:0;border-radius:7px}
-.c{background:#fff;color:#111;min-width:48px;height:68px;font-size:20px}.r{color:#c0182b}button:disabled{opacity:.4}
-.p{padding:6px;border-bottom:1px solid #ffffff33}.on{background:#ffffff26}#t{min-height:90px;text-align:center}td{padding:2px 12px;text-align:right}</style>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:480px;min-height:100vh;padding:10px;background:#1b1210;color:#f7ecd2;font:16px system-ui,sans-serif}
+button,input,select{font:inherit;padding:10px 14px;margin:3px;border:0;border-radius:10px;background:#e9b949;color:#221503;font-weight:600}
+input,select{background:#fff8e7}button:disabled{opacity:.35}h2{font-size:40px;text-align:center}
+.p{padding:8px;border-bottom:1px solid #ffffff22}
+.tb{position:relative;height:390px;margin:8px 0;border:10px solid #6b3f22;border-radius:110px;background:radial-gradient(#1f7a55,#0c3f2c);box-shadow:0 8px 24px #000a,inset 0 0 30px #0008}
+.pl{position:absolute;width:114px;padding:5px;border-radius:12px;background:#000a;text-align:center;font-size:14px;z-index:1}
+.pl b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pl button{padding:3px 8px;font-size:12px}.pl.on{outline:3px solid #ffd45c}
+.s0{bottom:6px;left:calc(50% - 57px)}.s1{left:2px;top:130px}.s2{top:6px;left:calc(50% - 57px)}.s3{right:2px;top:130px}
+.tc{position:absolute;text-align:center;font-size:12px}.t0{bottom:82px;left:calc(50% - 29px)}.t1{left:112px;top:138px}.t2{top:84px;left:calc(50% - 29px)}.t3{right:112px;top:138px}
+.c{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:58px;height:84px;padding:0;margin:3px;background:#fffdf6;color:#151515;border-radius:9px;box-shadow:0 3px 7px #0008;font-size:22px;line-height:1.1}
+.c i{font-style:normal;font-size:30px}.c.r{color:#c3132b}.c.j{background:#3b1d5e;color:#ffd45c}button.c:disabled{opacity:.4}
+.h{text-align:center}.h .c:not(:disabled){transform:translateY(-6px)}.top{display:flex;justify-content:space-between}.m{text-align:center}table{width:100%;border-collapse:collapse;background:#fff8e7;color:#1d1208;border-radius:10px;overflow:hidden;table-layout:fixed;font-size:15px}
+td,th{padding:7px 3px;border:1px solid #cdbb94;text-align:center;overflow:hidden;text-overflow:ellipsis}thead th,tfoot th{background:#6b3f22;color:#fff3d0}tbody tr:nth-child(even){background:#f0e4c8}td.n{color:#b3132b;font-weight:700}
+summary{padding:10px;font-size:18px;font-weight:700}.pl{line-height:1.45}
+</style>
 <div id="a"></div>
 <script>
 let id,name='';try{id=localStorage.id;name=localStorage.n||''}catch{}
@@ -14,6 +26,8 @@ async function send(o){const r=await(await fetch('/a',{method:'POST',body:JSON.s
 const nm=()=>{name=document.getElementById('n').value;try{localStorage.n=name}catch{}};
 const face=c=>c.r==99?'🃏':(({11:'J',12:'Q',13:'K',14:'A'})[c.r]||c.r)+c.s;
 const red=s=>s=='♥'||s=='♦'?' r':'';
+const cls=c=>'c'+(c.r==99?' j':red(c.s));
+const inner=c=>c.r==99?'<i>★</i><small>ჯოკერი</small>':`<b>${face(c).slice(0,-1)}</b><i>${c.s}\uFE0E</i>`;
 const btn=(t,o,x='')=>`<button ${x} onclick='send(${JSON.stringify(o)})'>${t}</button>`;
 function draw(){
  if(!room){A.innerHTML=`<h2>ჯოკერი</h2><input id=n placeholder="შენი სახელი" value="${esc(name)}"><p><select id=m><option value="">ცალ-ცალკე</option><option value=1>წყვილებში</option></select>
@@ -23,19 +37,21 @@ function draw(){
  const g=S.g;
  if(!g){A.innerHTML=`<h3>ოთახი ${esc(room)}</h3><p>გაუგზავნე მეგობრებს ამ გვერდის ლინკი.${S.pairs?' მეწყვილეები: ადგილი 1 და 3, ადგილი 2 და 4.':''}<p><input id=n placeholder="შენი სახელი" value="${esc(name)}" oninput="nm()">`+
   S.seats.map((s,i)=>`<div class=p>ადგილი ${i+1}: ${s?esc(s.name):btn('დაჯექი',{t:'sit',seat:i})}</div>`).join('')+(S.me>=0?btn('დაწყება (ცარიელზე ბოტი)',{t:'start'}):'');return}
- const my=S.me==g.turn;let h=`<div>დარიგება ${g.k+1}/24, ${g.n} კარტი. კოზირი: <b>${g.trump||'არაა'}</b></div>`;
- h+=S.seats.map((s,i)=>`<div class="p${g.turn==i?' on':''}">${esc(s.name)}${i==S.me?' (შენ)':''}${S.pairs?' [გუნდი '+(i%2+1)+']':''}: თქვა ${g.bids[i]??'–'}, წაიღო ${g.took[i]}, ქულა ${g.rows.reduce((a,r)=>a+r[i],0)}
- ${S.me>=0&&i!=S.me&&s.human&&!S.vote&&g.phase!='end'?btn('გაგდება',{t:'kick',seat:i}):''}</div>`).join('');
- if(S.vote)h+=`<p>კენჭისყრა: გავაგდოთ ${esc(S.seats[S.vote.seat].name)}? ${S.vote.seat!=S.me&&!S.vote.voted?btn('კი',{t:'yes'}):'მიმდინარეობს'}`;
- h+='<div id=t>'+g.table.map(x=>`<p style="display:inline-block">${esc(S.seats[x.p].name)}<br><button class="c${red(x.c.s)}">${face(x.c)}</button><br>${x.mode?{high:'მაღალი ',take:x.suit?'წაიღოს ':'ვიში',under:'ნიჟე'}[x.mode]+(x.suit||''):''}</p>`).join('')+'</div>';
+ const my=S.me==g.turn,base=Math.max(S.me,0),pos=i=>(i-base+4)%4;
+ let h=`<div class=top><span>დარიგება ${g.k+1}/24</span><span>კოზირი: <b>${g.trump?g.trump+'\uFE0E':'არაა'}</b></span></div><div class=tb>`;
+ h+=S.seats.map((s,i)=>`<div class="pl s${pos(i)}${g.turn==i?' on':''}"><b>${esc(s.name)}</b>თქვა: <strong>${g.bids[i]??'–'}</strong><br>წაიღო: <strong>${g.took[i]}</strong><br>${g.rows.reduce((a,r)=>a+r[i],0)} ქულა${S.pairs?'<br>გუნდი '+(i%2+1):''}
+ ${S.me>=0&&i!=S.me&&s.human&&!S.vote&&g.phase!='end'?'<br>'+btn('გაგდება',{t:'kick',seat:i}):''}</div>`).join('');
+ h+=g.table.map(x=>`<div class="tc t${pos(x.p)}"><div class="${cls(x.c)}">${inner(x.c)}</div><br>${x.mode?{high:'მაღალი ',take:x.suit?'წაიღოს ':'ვიში',under:'ნიჟე'}[x.mode]+(x.suit||''):''}</div>`).join('')+'</div><div class=m>';
+ if(S.vote)h+=`<p>გავაგდოთ ${esc(S.seats[S.vote.seat].name)}? ${S.vote.seat!=S.me&&!S.vote.voted?btn('კი',{t:'yes'}):'მიმდინარეობს კენჭისყრა'}`;
  if(g.phase=='end'){const s=[0,1,2,3].map(i=>g.rows.reduce((a,r)=>a+r[i],0));h+='<h3>თამაში დასრულდა</h3>'+(S.pairs?`გუნდი 1: ${s[0]+s[2]}, გუნდი 2: ${s[1]+s[3]}`:S.seats.map((p,i)=>esc(p.name)+': '+s[i]).join('<br>'))}
  else if(my&&g.phase=='trump')h+='<p>აირჩიე კოზირი: '+['♠','♥','♦','♣',null].map(s=>btn(s||'უკოზიროდ',{t:'trump',suit:s})).join('');
  else if(my&&g.phase=='bid')h+='<p>რამდენს წაიღებ? '+[...Array(g.n+1).keys()].map(n=>btn(n,{t:'bid',n},n==g.no?'disabled':'')).join('');
  else if(my)h+='<p>შენი სვლაა';
- h+='<div>'+g.hand.map((c,i)=>`<button class="c${red(c.s)}" ${g.phase=='play'&&!g.legal.includes(i)?'disabled':''} onclick="play(${i})">${face(c)}</button>`).join('')+'</div>';
+ h+='</div><div class=h>'+g.hand.map((c,i)=>`<button class="${cls(c)}" ${g.phase=='play'&&!g.legal.includes(i)?'disabled':''} onclick="play(${i})">${inner(c)}</button>`).join('')+'</div>';
  if(pick!=null&&my){const opt=(t,mode,suit)=>btn(t,{t:'play',i:pick,mode,suit});
   h+='<p>ჯოკერი: '+(g.table.length?opt('ვიში','take')+opt('ნიჟე','under'):['♠','♥','♦','♣'].map(s=>'<br>'+opt('მაღალი '+s,'high',s)+opt('წაიღოს '+s,'take',s)).join(''))}
- if(g.rows.length)h+='<details><summary>ცხრილი</summary><table>'+g.rows.map(r=>'<tr>'+r.map(v=>`<td>${v}</td>`).join('')+'</tr>').join('')+'</table></details>';
+ const line=(v,t)=>'<tr>'+v.map(x=>`<${t}${x<0&&t=='td'?' class=n':''}>${x}</${t}>`).join('')+'</tr>';
+ h+=`<details><summary>ქულების ცხრილი</summary><table><thead>${line(S.seats.map(p=>esc(p.name)),'th')}</thead><tbody>${g.rows.map(r=>line(r,'td')).join('')}</tbody><tfoot>${line([0,1,2,3].map(i=>g.rows.reduce((a,r)=>a+r[i],0)),'th')}</tfoot></table>${S.pairs?'<p>გუნდი 1: 1-ლი და მე-3 სვეტი. გუნდი 2: მე-2 და მე-4.':''}</details>`;
  if(S.me>=0)h+=`<p><button onclick="if(confirm('გასვლისას ბანს მიიღებ. გახვალ?'))send({t:'leave'})">თამაშიდან გასვლა</button>`;
  A.innerHTML=h}
 function play(i){if(S.me!=S.g.turn||S.g.phase!='play')return;if(S.g.hand[i].r==99){pick=i;draw()}else send({t:'play',i})}
